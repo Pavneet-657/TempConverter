@@ -1,49 +1,89 @@
-import java.util.*;
+import java.util.Scanner;
 
 public class TempConvProgram {
-static Scanner s=new Scanner(System.in);
-  public static void main(String[] args){
-    int x=0;
-      while(x!=4){
-    System.out.println("1 c to f");
-        System.out.println("2 f to c");
-    System.out.println("3 c to k");
-      System.out.println("4 exit");
-        System.out.println("choose");
-    x=s.nextInt();
-    if(x==1){
-      System.out.println("enter t");
-       double t=s.nextDouble();
-      if(t<0){System.out.println("wrong");}
-      double r=CtoF(t);
-        System.out.println("result is "+r);
-    }
-    else if(x==2){
-        System.out.println("enter t");
-      double t=s.nextDouble();
-      double r=FtoC(t);
-      System.out.println("result is "+r);
-    }
-      else if(x==3){
-      System.out.println("enter t");
-        double t=s.nextDouble();
-        if(t<0){System.out.println("wrong");}
-      double r=CtoK(t);
-       System.out.println("result is "+r);
+
+  private static final int CELSIUS_TO_FAHRENHEIT = 1;
+  private static final int FAHRENHEIT_TO_CELSIUS = 2;
+  private static final int CELSIUS_TO_KELVIN = 3;
+  private static final int EXIT = 4;
+
+  public static void main(String[] args) {
+    try (Scanner scanner = new Scanner(System.in)) {
+      while (true) {
+        displayMenu();
+
+        int userChoice = readMenuChoice(scanner);
+
+        if (userChoice == EXIT) {
+          System.out.println("Thank you! Goodbye.");
+          break;
+        }
+
+        double temperature = readTemperature(scanner);
+        double result = convertTemperature(userChoice, temperature);
+
+        System.out.println("Result: " + result);
       }
-    else if(x==4){
-      System.out.println("bye");
     }
-    else{
-        System.out.println("???");
-    }
+  }
+
+  private static void displayMenu() {
+    System.out.println("\n=== Temperature Converter ===");
+    System.out.println("1. Celsius to Fahrenheit");
+    System.out.println("2. Fahrenheit to Celsius");
+    System.out.println("3. Celsius to Kelvin");
+    System.out.println("4. Exit");
+  }
+
+  private static int readMenuChoice(Scanner scanner) {
+    while (true) {
+      System.out.print("Enter your choice: ");
+
+      if (scanner.hasNextInt()) {
+        int choice = scanner.nextInt();
+
+        if (choice >= CELSIUS_TO_FAHRENHEIT && choice <= EXIT) {
+          return choice;
+        }
+      } else {
+        scanner.next();
       }
+
+      System.out.println(
+              "Invalid choice. Please enter a number between 1 and 4.");
+    }
   }
-  public static double CtoF(double a){
-      return a*9/5+32;
+
+  private static double readTemperature(Scanner scanner) {
+    while (true) {
+      System.out.print("Enter temperature: ");
+
+      if (scanner.hasNextDouble()) {
+        double temperature = scanner.nextDouble();
+
+        if (Double.isFinite(temperature)) {
+          return temperature;
+        }
+      } else {
+        scanner.next();
+      }
+
+      System.out.println("Invalid temperature. Please enter a valid number.");
+    }
   }
-   public static double FtoC(double a){ return (a-32)*5/9; }
-  public static double CtoK(double a){
-    double b = a+273.15;
-      return b;}
+
+  private static double convertTemperature(int choice, double temperature) {
+    return switch (choice) {
+      case CELSIUS_TO_FAHRENHEIT ->
+              TemperatureConverter.convertCelsiusToFahrenheit(temperature);
+
+      case FAHRENHEIT_TO_CELSIUS ->
+              TemperatureConverter.convertFahrenheitToCelsius(temperature);
+
+      case CELSIUS_TO_KELVIN ->
+              TemperatureConverter.convertCelsiusToKelvin(temperature);
+
+      default -> throw new IllegalArgumentException("Invalid conversion choice.");
+    };
+  }
 }
